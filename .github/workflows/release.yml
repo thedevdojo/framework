@@ -48,7 +48,4 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           node npm/scripts/packages.mjs --version "${GITHUB_REF_NAME#v}" --dist dist --out npm/out
-          for dir in npm/out/devdojo-*; do
-            (cd "$dir" && npm publish --access public --provenance)
-          done
-          (cd npm/out/devdojo && npm publish --access public --provenance)
+          bash npm/scripts/publish.sh npm/out
