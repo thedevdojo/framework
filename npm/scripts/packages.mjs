@@ -31,7 +31,11 @@ export const platforms = [
   { goos: 'darwin', goarch: 'amd64', os: 'darwin', cpu: 'x64' },
   { goos: 'linux', goarch: 'arm64', os: 'linux', cpu: 'arm64' },
   { goos: 'linux', goarch: 'amd64', os: 'linux', cpu: 'x64' },
-  { goos: 'windows', goarch: 'amd64', os: 'win32', cpu: 'x64' },
+  // npm's spam filter refused the name devdojo-win32-x64 (2026-11-22); a
+  // request to allow it is with npm support. Until then Windows is not on npm:
+  // the launcher sends a Windows user to the GitHub release instead. Take
+  // `npm: false` out (and put win32 back in npm/devdojo) once npm allows it.
+  { goos: 'windows', goarch: 'amd64', os: 'win32', cpu: 'x64', npm: false },
 ];
 
 const usage = 'usage: node npm/scripts/packages.mjs --version X.Y.Z (--dist dist | --binary <os>-<cpu>=<path> …) --out <folder>';
@@ -97,6 +101,7 @@ function main() {
   main.optionalDependencies = {};
 
   for (const p of platforms) {
+    if (p.npm === false) continue;
     const key = p.os + '-' + p.cpu;
     const name = 'devdojo-' + key;
     main.optionalDependencies[name] = args.version;

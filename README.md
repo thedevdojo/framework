@@ -18,7 +18,7 @@ Then check it worked:
 devdojo version
 ```
 
-npm downloads the one ready-made binary that fits your machine (macOS, Linux or Windows). You can also grab it yourself from [Releases](https://github.com/thedevdojo/framework/releases), or build it from source with [Go](https://go.dev/dl/) 1.22 or newer:
+npm downloads the one ready-made binary that fits your machine (macOS or Linux). On Windows, or if you'd rather skip npm, grab it yourself from [Releases](https://github.com/thedevdojo/framework/releases), or build it from source with [Go](https://go.dev/dl/) 1.22 or newer:
 
 ```bash
 go install github.com/thedevdojo/framework/cmd/devdojo@latest

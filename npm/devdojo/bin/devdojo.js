@@ -16,7 +16,8 @@ const packages = {
   'darwin x64': 'devdojo-darwin-x64',
   'linux arm64': 'devdojo-linux-arm64',
   'linux x64': 'devdojo-linux-x64',
-  'win32 x64': 'devdojo-win32-x64',
+  // No Windows yet: npm has not allowed the name devdojo-win32-x64, so a
+  // Windows user is sent to the GitHub release (see npm/scripts/packages.mjs).
 };
 
 function fail(message) {
