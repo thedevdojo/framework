@@ -1,22 +1,33 @@
 name: Release
 
+# A pushed v* tag makes the GitHub release (goreleaser: one binary per
+# platform, and checksums.txt), then publishes the npm packages from that
+# release's binaries.
+#
+# npm trusts this file and nothing else: every npm package of Framework has
+# a trusted publisher for thedevdojo/framework's release.yml, so publishing
+# needs no token (npm only allows one trusted workflow per package). Run it
+# by hand to publish the npm packages of a release that is already out, when
+# its npm step failed:
+#   gh workflow run release.yml -f tag=v1.1.0
+# Packages already on npm at that version are skipped.
+
 on:
   push:
     tags:
       - 'v*'
-
-permissions:
-  contents: write
-  # npm's provenance: the published packages say which workflow run made them.
-  id-token: write
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'The release whose npm packages to publish, like v1.1.0'
+        required: true
 
 jobs:
   goreleaser:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
-    env:
-      # A secret of this repository: an npm token that may publish the
-      # devdojo package and the devdojo-<os>-<cpu> packages beside it. Without it the binaries are released and npm is skipped.
-      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,19 +44,50 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      # The npm packages, at the tag's version: one per platform holding the
-      # binary goreleaser just built, then devdojo, which installs
-      # the one that fits (npm/scripts/packages.mjs says how).
+  npm:
+    needs: goreleaser
+    # After a tag's release is made, or on its own when run by hand.
+    if: ${{ !cancelled() && (needs.goreleaser.result == 'success' || needs.goreleaser.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # Trusted publishing: npm takes GitHub's word for who is publishing,
+      # and adds provenance to every package.
+      id-token: write
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      # The scripts come from the branch or tag this runs on; the binaries
+      # come from the release itself, below.
+      - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
-        if: env.NPM_TOKEN != ''
         with:
-          node-version: 22
+          node-version: 24
           registry-url: https://registry.npmjs.org
 
-      - name: Publish to npm
-        if: env.NPM_TOKEN != ''
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      # Trusted publishing needs npm 11.5.1 or newer.
+      - run: npm install -g npm@11
+
+      - name: Download the release's binaries
         run: |
-          node npm/scripts/packages.mjs --version "${GITHUB_REF_NAME#v}" --dist dist --out npm/out
+          mkdir -p assets
+          gh release download "$TAG" --dir assets --pattern 'devdojo_*.tar.gz' --pattern checksums.txt
+          (cd assets && sha256sum --check --ignore-missing checksums.txt)
+          for a in assets/devdojo_*.tar.gz; do
+            d="${a%.tar.gz}"
+            mkdir -p "$d" && tar -xzf "$a" -C "$d"
+          done
+
+      # One package per platform holding that binary, then devdojo, which
+      # installs the one that fits (npm/scripts/packages.mjs says how).
+      - name: Publish
+        run: |
+          node npm/scripts/packages.mjs --version "${TAG#v}" --out npm/out \
+            --binary darwin-arm64=assets/devdojo_darwin_arm64/devdojo \
+            --binary darwin-x64=assets/devdojo_darwin_amd64/devdojo \
+            --binary linux-arm64=assets/devdojo_linux_arm64/devdojo \
+            --binary linux-x64=assets/devdojo_linux_amd64/devdojo \
+            --binary win32-x64=assets/devdojo_windows_amd64/devdojo.exe
           bash npm/scripts/publish.sh npm/out

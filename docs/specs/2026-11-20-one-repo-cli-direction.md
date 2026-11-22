@@ -166,8 +166,12 @@ In an `npm/` folder beside `laravel/`. The package has a `bin` named
   binaries through `dist/artifacts.json`); `--binary darwin-arm64=<path>`
   names one by hand, to try it locally.
 - The release workflow runs that after goreleaser and publishes the five
-  platform packages, then the main one, with npm provenance. It only does
-  so when the repository has an `NPM_TOKEN` secret, and skips npm otherwise.
+  platform packages, then the main one, with npm provenance. **Since
+  2026-11-22 it uses no token:** npm is retiring tokens that skip 2FA, so
+  every package has a trusted publisher for `release.yml` (npm allows one
+  trusted workflow per package), and the workflow's `npm` job publishes
+  from the GitHub release's own binaries, skipping what is already on npm.
+  Run by hand with a tag, it publishes a release that is already out.
 - Proved without publishing: `npm pack` of the main package and the
   darwin-arm64 one (with a binary built here), both installed into an empty
   prefix with `--offline`, and `devdojo version` and `devdojo lint` ran
@@ -361,9 +365,10 @@ public release.
 2. **`devdojo serve`.** **Done.**
 3. **`devdojo new`**, downloading the starter or `--template` from GitHub.
    **Done.**
-4. **The npm package** and the release step. **Done**, not published: it
-   waits for an npm token for the `@devdojo` scope as the repository's
-   `NPM_TOKEN` secret, which only Tony can make, and a pushed tag.
+4. **The npm package** and the release step. **Done and published**
+   (2026-11-22): `v1.1.0` is released, and `devdojo` 1.1.0 is on npm for
+   Mac and Linux. Windows waits on npm support to allow the name
+   `devdojo-win32-x64`, which its spam filter refused.
 5. **`devdojo build`**, with the stylesheet step, proved on the catalog.
    **Done.** Not done: a byte-for-byte comparison with the platform's
    exporter on the same sites (the differences in kind are listed in §6).
