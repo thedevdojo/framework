@@ -215,6 +215,16 @@ Each candidate is tried as `.html`, then `.blade.php`. A missing component's
 error lists where it looked. `devdojo lint` warns when a tag matches more
 than one file.
 
+**Forms.** A form made in DevDojo's form designer is a file in `src/forms/`,
+and it is used like a component: `<FormContact />` is `src/forms/contact.json`,
+and `<FormQuoteRequest />` is `src/forms/quote-request.json`. It renders to
+`<form data-design="contact"></form>`, and DevDojo draws the form into that tag
+when it hands the page out. A component of the same name
+(`form/contact.html` or `form-contact.html`) wins. Other attributes on the tag,
+such as `class`, land on the `<form>`; anything written between its tags is
+dropped, and `devdojo lint` says so. `devdojo serve` shows a box where the form
+will be.
+
 **Attributes.** `heading="Hi"` passes text. `:items="posts"` passes a value.
 A bare `open` passes `true`. `{ }` works inside a text attribute:
 `title="Hi {name}"` is exactly `:title="'Hi ' . name"`, so the result is
@@ -268,7 +278,8 @@ as a tag; `<Include src>` still reaches it.
 
 Same shape, same positions, worded the way the file is written: `unclosed
 <If>`, `<Break> outside a <Foreach>`, `undefined variable titel` (no `$`),
-`component <SectionsHero> not found — looked for …`.
+`component <SectionsHero> not found — looked for …`,
+`form <FormContat> not found — looked for src/forms/contat.json, …`.
 
 An `.html` file has **no app tier**. In Blade, `{{ route('home') }}` is
 `app-tier` — real Laravel can run it. Real Laravel cannot read an `.html`

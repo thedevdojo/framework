@@ -128,9 +128,12 @@ func (r *renderer) renderComponent(node *ast.Component) {
 			break
 		}
 	}
+	if !found && r.renderForm(node) {
+		return
+	}
 	if !found {
 		r.sb.WriteString(missingMarker(node.Name))
-		r.diag(node.P, KindError, "component-missing", missingMessage(r.ctx.componentsRoot(), node))
+		r.diag(node.P, KindError, "component-missing", missingMessage(r.ctx.siteLayout(), node))
 		return
 	}
 
@@ -454,6 +457,15 @@ func componentFiles(componentsRoot string, node *ast.Component) []string {
 	return out
 }
 
+// componentBases lists the component paths a tag may name, relative to the
+// components folder and without an extension, in the order to try them.
+func componentBases(node *ast.Component) []string {
+	if len(node.Candidates) == 0 {
+		return []string{strings.ReplaceAll(node.Name, ".", "/")}
+	}
+	return node.Candidates
+}
+
 // missingMessageMaxPaths caps how many looked-for paths a missing-component
 // message spells out; a long tag name can have dozens.
 const missingMessageMaxPaths = 4
@@ -461,8 +473,16 @@ const missingMessageMaxPaths = 4
 // missingMessage is the diagnostic text for a component no file was found for.
 // For a Studio-syntax tag it lists where the engine looked, because the tag
 // alone (<SectionsHero>) does not say which file name it expects.
-func missingMessage(componentsRoot string, node *ast.Component) string {
+//
+// A name that reads as a form's is most likely a form that is not there, or is
+// spelled differently: the form is named first, in either syntax.
+func missingMessage(layout site.Layout, node *ast.Component) string {
+	componentsRoot := layout.Components
+	form, key, isForm := formFile(layout, node)
 	if node.Tag == "" {
+		if isForm {
+			return "form \"" + key + "\" not found — looked for " + form + ", and for a component \"" + node.Name + "\""
+		}
 		return "component \"" + node.Name + "\" not found"
 	}
 	var looked []string
@@ -472,6 +492,9 @@ func missingMessage(componentsRoot string, node *ast.Component) string {
 			break
 		}
 		looked = append(looked, componentsRoot+base+".html")
+	}
+	if isForm {
+		return "form <" + node.Tag + "> not found — looked for " + form + ", and for a component at " + strings.Join(looked, ", ")
 	}
 	return "component <" + node.Tag + "> not found — looked for " + strings.Join(looked, ", ")
 }

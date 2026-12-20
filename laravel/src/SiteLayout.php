@@ -103,6 +103,12 @@ final class SiteLayout
         return dirname($this->pagesDir());
     }
 
+    /** Absolute path of the folder of designed forms (contact.json, one each). */
+    public function formsDir(): string
+    {
+        return $this->siteRoot.'/'.$this->root.'/forms';
+    }
+
     /** Absolute path of the data folder (site.json, collections/, content/). */
     public function dataDir(): string
     {

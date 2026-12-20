@@ -148,6 +148,10 @@ func cmdBuild(args []string) int {
 		return 1
 	}
 
+	if forms := formsIn(result.Files); len(forms) > 0 {
+		fmt.Fprintf(os.Stderr, "devdojo: DevDojo draws this site's designed forms (%s) when it hands a page out. Hosted anywhere else, those tags stay empty.\n", strings.Join(forms, ", "))
+	}
+
 	output := map[string][]byte{}
 	pages := []string{}
 	for _, v := range plan.variants {

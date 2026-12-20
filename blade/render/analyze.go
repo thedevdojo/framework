@@ -27,7 +27,8 @@ import (
 // referenced from several pages reports each internal instance once. Analyze
 // never panics on user input.
 func Analyze(fs vfs.FS, entries []string) []Diagnostic {
-	a := &analyzer{fs: fs, components: site.Detect(fs).Components, walked: map[string]bool{}, cache: map[string][]ast.Node{}}
+	layout := site.Detect(fs)
+	a := &analyzer{fs: fs, layout: layout, components: layout.Components, walked: map[string]bool{}, cache: map[string][]ast.Node{}}
 	for _, entry := range entries {
 		if escapesRoot(entry) {
 			continue
@@ -46,6 +47,7 @@ func Analyze(fs vfs.FS, entries []string) []Diagnostic {
 // instances are analyzed once, however many pages reach it), and a parse cache.
 type analyzer struct {
 	fs         vfsReader
+	layout     site.Layout
 	components string // the site's components folder
 	warnings   []Diagnostic
 	walked     map[string]bool
@@ -122,16 +124,31 @@ func (a *analyzer) checkInstance(c *ast.Component) {
 			others = append(others, candidate)
 		}
 	}
+	form, _, isForm := formFile(a.layout, c)
+	if isForm {
+		_, isForm = a.fs.Read(form)
+	}
+	if path == "" && isForm {
+		// A form. What is between its tags is never printed: say so, since
+		// nothing on the page will.
+		if !blank(c.Body) || len(c.Slots) > 0 {
+			a.warnings = append(a.warnings, Diagnostic{
+				File: c.P.File, Line: c.P.Line, Col: c.P.Col, Kind: KindWarning,
+				Message: componentTag(c) + " is the form " + form + ", so what is between its tags is not printed. Write it as one tag that closes itself",
+			})
+		}
+		return
+	}
+	if path != "" && isForm {
+		others = append(others, form)
+	}
 	if path == "" {
 		// Missing component is Compile's error, not a lint warning: the analyzer
 		// cannot know the declared prop set, so it stays silent.
 		return
 	}
 	// tag is the instance as its file spells it, for the messages below.
-	tag := "<x-" + c.Name + ">"
-	if c.Tag != "" {
-		tag = "<" + c.Tag + ">"
-	}
+	tag := componentTag(c)
 	if len(others) > 0 {
 		a.warnings = append(a.warnings, Diagnostic{
 			File:    c.P.File,
@@ -238,4 +255,22 @@ func anyKnown(names []string, declared propSet, bound map[string]struct{}) bool 
 		}
 	}
 	return false
+}
+
+// componentTag is a component instance's tag as its file spells it.
+func componentTag(c *ast.Component) string {
+	if c.Tag != "" {
+		return "<" + c.Tag + ">"
+	}
+	return "<x-" + c.Name + ">"
+}
+
+// blank reports whether a body prints nothing but whitespace.
+func blank(nodes []ast.Node) bool {
+	for _, n := range nodes {
+		if t, ok := n.(*ast.Text); !ok || !isAllWhitespace(t.Bytes) {
+			return false
+		}
+	}
+	return true
 }

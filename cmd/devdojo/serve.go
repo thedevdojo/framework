@@ -370,7 +370,7 @@ func (s *siteServer) servePage(w http.ResponseWriter, urlPath string, safe bool)
 		s.sendHTML(w, http.StatusInternalServerError, errorPage(target.entry, failures))
 		return
 	}
-	s.sendHTML(w, status, body)
+	s.sendHTML(w, status, withFormPreviews(body, files, site.Detect(files)))
 }
 
 // diagnosticLine is one diagnostic as the terminal and the error page show

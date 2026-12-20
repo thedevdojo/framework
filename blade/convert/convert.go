@@ -133,7 +133,7 @@ func Site(fs vfs.FS, to Syntax, opts render.Options) Result {
 		res.Problems = append(res.Problems, needsLaravel(before.Diagnostics)...)
 	}
 
-	exists := componentIndex(fs, layout.Components)
+	exists := componentIndex(fs, layout)
 	for _, p := range sources {
 		src, _ := fs.Read(p)
 		out, problems := File(p, src, to, exists)
@@ -201,8 +201,19 @@ func compilePages(fs vfs.FS, pages []string, rename func(string) string, opts re
 // componentIndex reports which component files a site has, by path relative to
 // the components folder without an extension — in either syntax, since a
 // component keeps its path when it is converted.
-func componentIndex(fs vfs.FS, componentsRoot string) func(base string) bool {
+//
+// A form (src/forms/contact.json) answers to the dashed name of its tag,
+// form-contact: <FormContact /> and <x-form-contact /> are the same form, and a
+// component of that name would be found first by either.
+func componentIndex(fs vfs.FS, layout site.Layout) func(base string) bool {
+	componentsRoot := layout.Components
 	set := map[string]bool{}
+	for _, p := range fs.List(layout.Forms()) {
+		key, isJSON := strings.CutSuffix(strings.TrimPrefix(p, layout.Forms()), ".json")
+		if _, ok := site.FormKey("form-" + key); ok && isJSON && !strings.Contains(key, "/") {
+			set["form-"+key] = true
+		}
+	}
 	for _, p := range fs.List(componentsRoot) {
 		rel := strings.TrimPrefix(p, componentsRoot)
 		switch {

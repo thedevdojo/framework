@@ -127,6 +127,7 @@ The cheat sheet:
 | `<Foreach posts="post">` … `</Foreach>` | repeat for each item |
 | `<Layout src="main.html">` | wrap the page in a layout |
 | `<Card>`, `<SectionsHero />` | use a component (`components/sections/hero.html` is `<SectionsHero />`) |
+| `<FormContact />` | show a form made in DevDojo's form designer (`src/forms/contact.json`) |
 | `\{title}` | print a real brace |
 
 Plain HTML is lowercase and never touched, so Alpine's `x-data="{ open: false }"` and `@click`, and anything in `<script>` or `<style>`, just work. Every tag and rule is in [the HTML syntax guide](docs/html-syntax.md).

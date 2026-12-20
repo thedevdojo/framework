@@ -98,7 +98,7 @@ class RequestResultTest extends TestCase
     public function test_result_carries_notices_apart_from_diagnostics(): void
     {
         $result = CompileResult::fromArray([
-            'engine' => '1.1.0',
+            'engine' => '1.2.0',
             'files' => ['index.html' => '<h1>Hi</h1>'],
             'diagnostics' => [],
             'notices' => [

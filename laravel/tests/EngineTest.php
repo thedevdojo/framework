@@ -55,7 +55,7 @@ class EngineTest extends TestCase
         ]));
 
         // engine + files populated.
-        $this->assertSame('1.1.0', $result->engine);
+        $this->assertSame('1.2.0', $result->engine);
         $this->assertSame([], $result->notices);
         $this->assertSame(
             '<!DOCTYPE html><body><h1>Hello</h1></body>',

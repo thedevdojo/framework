@@ -155,6 +155,13 @@ in the tag are folders:
 <x-sections.hero heading="Build sites with Blade" cta="Get started" />
 ```
 
+**Forms.** A form made in DevDojo's form designer is a file in `src/forms/`,
+and its tag is `<x-form-` and the file's name: `<x-form-contact />` is
+`src/forms/contact.json`. It renders to `<form data-design="contact"></form>`,
+which DevDojo draws the form into when it hands the page out. A component of
+the same name (`components/form-contact.blade.php`) wins. In a real Laravel app
+the `devdojo/framework` package reads the same tag.
+
 **`@props`** names what the component accepts and gives each a default. A
 default is a literal: text, a number, `true`, `false`, `null`, or a flat list
 (`'items' => []`). A name with no default (`@props(['heading'])`) is required.

@@ -47,6 +47,7 @@ class FrameworkServiceProvider extends ServiceProvider
             $layout = SiteLayout::detect($root);
             View::addLocation($layout->viewsDir());
             Blade::anonymousComponentPath($layout->componentsDir());
+            FormTag::register($layout);
             SiteData::share($this->app->make('view'), $root);
 
             // Opt-in serving: register a Route::fallback that turns the site

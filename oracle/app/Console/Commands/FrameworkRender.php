@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use Devdojo\Framework\FormTag;
 use Devdojo\Framework\SiteData;
 use Devdojo\Framework\SiteLayout;
 use Illuminate\Console\Command;
@@ -57,6 +58,7 @@ class FrameworkRender extends Command
         $layout = SiteLayout::detect($input);
         View::addLocation($layout->viewsDir());
         Blade::anonymousComponentPath($layout->componentsDir());
+        FormTag::register($layout);
 
         // site_root is set at render time, AFTER the service provider booted, so
         // the provider's boot-time binding never fired. Bind the data contract

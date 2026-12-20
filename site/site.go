@@ -174,6 +174,50 @@ func (l Layout) SiteData() string { return l.Root + "data/site.json" }
 // Collections is the folder of named lists.
 func (l Layout) Collections() string { return l.Root + "data/collections/" }
 
+// Forms is the folder of forms made in a designer: one JSON file for each,
+// named by its key.
+func (l Layout) Forms() string { return l.Root + "forms/" }
+
+// FormFile is the file a component name may also mean: a form. A name whose
+// first word is "form" (form/contact or form-contact, however the rest is
+// split) names src/forms/contact.json. It is asked only after no component
+// file was found, so a site's own component always wins. ok is false for a
+// name that is not a form's.
+func (l Layout) FormFile(component string) (path, key string, ok bool) {
+	key, ok = FormKey(component)
+	if !ok {
+		return "", "", false
+	}
+	return l.Forms() + key + ".json", key, true
+}
+
+// maxFormKey is the longest key a form may have.
+const maxFormKey = 60
+
+// FormKey reads a form's key off a component path (relative to the components
+// folder, without an extension): form/quote/request and form-quote-request
+// are both quote-request. A key starts with a lowercase letter and holds
+// lowercase letters, digits and dashes.
+func FormKey(component string) (string, bool) {
+	rest, ok := strings.CutPrefix(component, "form/")
+	if !ok {
+		if rest, ok = strings.CutPrefix(component, "form-"); !ok {
+			return "", false
+		}
+	}
+	key := strings.ReplaceAll(rest, "/", "-")
+	if key == "" || len(key) > maxFormKey || key[0] < 'a' || key[0] > 'z' {
+		return "", false
+	}
+	for i := 0; i < len(key); i++ {
+		c := key[i]
+		if !(c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '-') {
+			return "", false
+		}
+	}
+	return key, true
+}
+
 // Content is the folder of markdown collections.
 func (l Layout) Content() string { return l.Root + "data/content/" }
 
