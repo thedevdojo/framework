@@ -133,7 +133,14 @@ func (r *renderer) renderComponent(node *ast.Component) {
 	}
 	if !found {
 		r.sb.WriteString(missingMarker(node.Name))
-		r.diag(node.P, KindError, "component-missing", missingMessage(r.ctx.siteLayout(), node))
+		message := missingMessage(r.ctx.siteLayout(), node)
+		if lister, ok := r.ctx.fs.(fileLister); ok && node.Tag != "" {
+			root := r.ctx.componentsRoot()
+			if near := nearestComponent(lister.List(root), root, node.Tag); near != "" {
+				message += " — did you mean <" + near + ">?"
+			}
+		}
+		r.diag(node.P, KindError, "component-missing", message)
 		return
 	}
 

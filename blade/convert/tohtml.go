@@ -429,26 +429,27 @@ type tagForm struct {
 
 // form picks the tag for a Blade component name, most readable first:
 //
-//	layouts.main            <Layout src="main.html">
+//	layouts.main            <LayoutsMain>
 //	sections.hero           <SectionsHero>
 //	pricing-table.row       <PricingTable.Row>   when <PricingTableRow> would
 //	                                              find another file first
-//	anything else           <Include src="…">    always names exactly one file
+//	any other layout        <Layout src="…">     always names exactly one file
+//	anything else           <Include src="…">    the same
 //
 // A component tag is only used when it resolves to this very file among the
 // site's components. Inside <script> and <style> a capitalized tag is code,
 // so there the built-in <Include> is the only choice.
 func (p *htmlPrinter) form(name string) (tagForm, bool) {
 	path := strings.ReplaceAll(name, ".", "/")
-	if rest, ok := strings.CutPrefix(path, "layouts/"); ok && isSrc(rest) {
-		return tagForm{open: `Layout src="` + rest + `.html"`, close: "Layout"}, true
-	}
 	if p.ctx.Elem() == "" {
 		for _, tag := range []string{pascal(path, ""), pascal(path, ".")} {
 			if tag != "" && htmlscan.IsComponentTag(tag) && resolve(htmlscan.Candidates(tag), p.exists) == name {
 				return tagForm{open: tag, close: tag}, true
 			}
 		}
+	}
+	if rest, ok := strings.CutPrefix(path, "layouts/"); ok && isSrc(rest) {
+		return tagForm{open: `Layout src="` + rest + `.html"`, close: "Layout"}, true
 	}
 	if isSrc(path) {
 		return tagForm{open: `Include src="` + path + `.html"`, close: "Include"}, true

@@ -432,7 +432,7 @@ func TestConvertOnDisk(t *testing.T) {
 		t.Errorf("files after converting:\n%s\nwant:\n%s", got, want)
 	}
 	page, _ := os.ReadFile(filepath.Join(dir, "src/pages/index.html"))
-	if want := "<Layout src=\"main.html\">\n<Foreach site.items=\"item\">\n<Card :title=\"item\" />\n</Foreach>\n</Layout>\n"; string(page) != want {
+	if want := "<LayoutsMain>\n<Foreach site.items=\"item\">\n<Card :title=\"item\" />\n</Foreach>\n</LayoutsMain>\n"; string(page) != want {
 		t.Errorf("index.html = %q\nwant %q", page, want)
 	}
 	if !strings.Contains(stdout, "Converted 3 files to the HTML syntax") {

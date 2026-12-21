@@ -93,7 +93,7 @@ A component, `src/components/card.html`. Its file name is its tag, so this one i
 The homepage, `src/pages/index.html`:
 
 ```html
-<Layout src="main.html" title="Home">
+<LayoutsMain title="Home">
     <h1>Welcome to {site.name}</h1>
 
     <Foreach posts="post">
@@ -104,7 +104,7 @@ The homepage, `src/pages/index.html`:
             <a href="/blog/{post.slug}">Read it</a>
         </Card>
     </Foreach>
-</Layout>
+</LayoutsMain>
 ```
 
 `<Foreach>` repeats once for each post, `<If>` shows its insides only when the condition is true, and `:title` hands a value from your data to the component.
@@ -112,9 +112,9 @@ The homepage, `src/pages/index.html`:
 One page for every post, `src/pages/blog/[posts.slug].html`. The brackets in the file name make a page for each entry in `posts`, at `/blog/hello-world` and `/blog/second-post`, and `posts` is that one post inside:
 
 ```html
-<Layout src="main.html" :title="posts.title">
+<LayoutsMain :title="posts.title">
     <h1>{posts.title}</h1>
-</Layout>
+</LayoutsMain>
 ```
 
 The cheat sheet:
@@ -125,7 +125,7 @@ The cheat sheet:
 | `<If post.featured>` … `<Else>` … `</If>` | show something only sometimes |
 | `<If condition="plan == 'pro'">` | the same, with a comparison |
 | `<Foreach posts="post">` … `</Foreach>` | repeat for each item |
-| `<Layout src="main.html">` | wrap the page in a layout |
+| `<LayoutsMain>` | wrap the page in a layout |
 | `<Card>`, `<SectionsHero />` | use a component (`components/sections/hero.html` is `<SectionsHero />`) |
 | `<FormContact />` | show a form made in DevDojo's form designer (`src/forms/contact.json`) |
 | `\{title}` | print a real brace |

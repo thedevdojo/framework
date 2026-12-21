@@ -17,7 +17,7 @@ example-studio/
     │   └── collections/features.json  # → features
     ├── pages/index.html
     └── components/
-        ├── layouts/main.html            # <Layout src="main.html">
+        ├── layouts/main.html            # <LayoutsMain>
         └── sections/feature-list.html   # <SectionsFeatureList />
 ```
 
@@ -25,7 +25,7 @@ Side by side:
 
 | This folder (`.html`) | `../example/` (`.blade.php`) |
 |---|---|
-| `<Layout src="main.html" title="…">` | `<x-layouts.main title="…">` |
+| `<LayoutsMain title="…">` | `<x-layouts.main title="…">` |
 | `{site.name}` | `{{ $site->name }}` |
 | `<SectionsFeatureList :items="features"/>` | `<x-sections.feature-list :items="$features"/>` |
 | `<Props heading="Features" items />` | `@props(['heading' => 'Features', 'items' => null])` |

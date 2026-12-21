@@ -16,7 +16,7 @@ the same bytes from the same data, and a site can be
 [converted](#converting-between-the-two) from either one to the other.
 
 ```html
-<Layout src="main.html" title="Blog">
+<LayoutsMain title="Blog">
   <Foreach posts="post" limit="3">
     <If post.featured>
       <PostCard :post="post" badge="Featured" />
@@ -25,7 +25,7 @@ the same bytes from the same data, and a site can be
     </If>
   </Foreach>
   <Button href="/blog">All posts</Button>
-</Layout>
+</LayoutsMain>
 ```
 
 ## Which syntax a file is in
@@ -60,7 +60,7 @@ component. The reverse is not true — a Blade `<x-card>` finds only
 | `<Foreach posts="i, post">` | `@foreach ($posts as $i => $post)` |
 | `<Foreach posts="post" limit="3">` | `@foreach ($posts as $post)` `@break($loop->index >= 3)` |
 | `<Break />`, `<Continue condition="…" />` | `@break`, `@continue(…)` |
-| `<Layout src="main.html" title="Home">` | `<x-layouts.main title="Home">` |
+| `<LayoutsMain title="Home">`, or `<Layout src="main.html" title="Home">` | `<x-layouts.main title="Home">` |
 | `<Include src="button.html" />` | `<x-button />` |
 | `<Button>Save</Button>` | `<x-button>Save</x-button>` |
 | `<SectionsHero heading="Hi" :items="posts" />` | `<x-sections.hero heading="Hi" :items="$posts" />` |
@@ -190,7 +190,7 @@ whenever nothing inside asks how long the list is.
 
 All three are the same thing — a component file — reached three ways:
 
-- `<Layout src="main.html">` → `src/components/layouts/main.html`
+- `<LayoutsMain>`, or `<Layout src="main.html">` → `src/components/layouts/main.html`
 - `<Include src="button.html">` → `src/components/button.html`
 - `<Button>` → `src/components/button.html`
 
@@ -278,7 +278,9 @@ as a tag; `<Include src>` still reaches it.
 
 Same shape, same positions, worded the way the file is written: `unclosed
 <If>`, `<Break> outside a <Foreach>`, `undefined variable titel` (no `$`),
-`component <SectionsHero> not found — looked for …`,
+`component <SectionsHero> not found — looked for …` (ending `— did you mean
+<LayoutsMain>?` when the site has a component tag within two letters of it,
+case aside),
 `form <FormContat> not found — looked for src/forms/contat.json, …`.
 
 An `.html` file has **no app tier**. In Blade, `{{ route('home') }}` is

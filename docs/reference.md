@@ -97,7 +97,7 @@ Side by side:
 | `@if ($plan == 'pro')` | `<If condition="plan == 'pro'">` · `<If plan="pro">` · `<If featured>` |
 | `@elseif (…)` · `@else` · `@endif` | `<ElseIf condition="…">` · `<Else>` · `</If>` |
 | `@foreach ($posts as $post)` … `@endforeach` | `<Foreach posts="post">` … `</Foreach>` |
-| `<x-layouts.main>` | `<Layout src="main.html">` |
+| `<x-layouts.main>` | `<LayoutsMain>`, or `<Layout src="main.html">` |
 | `<x-button>` · `<x-sections.hero heading="Hi" />` | `<Button>` · `<SectionsHero heading="Hi" />` |
 | `@props(['title' => 'Untitled'])` · `{{ $slot }}` | `<Props title="Untitled" />` · `<Slot />` |
 | `<a @class(['btn', 'on' => $active])>` | `<a {class(['btn', 'on' => active])}>` |

@@ -158,9 +158,9 @@ func TestBladeToHTML(t *testing.T) {
 
 		{name: "layout",
 			in:   "<x-layouts.main title=\"Home\">\nHi\n</x-layouts.main>\n",
-			want: "<Layout src=\"main.html\" title=\"Home\">\nHi\n</Layout>\n"},
+			want: "<LayoutsMain title=\"Home\">\nHi\n</LayoutsMain>\n"},
 		{name: "nested layout", in: `<x-layouts.marketing.wide>x</x-layouts.marketing.wide>`,
-			want: `<Layout src="marketing/wide.html">x</Layout>`},
+			want: `<LayoutsMarketingWide>x</LayoutsMarketingWide>`},
 		{name: "component", in: `<x-button href="/x" :items="$posts" wide />`,
 			want: `<Button href="/x" :items="posts" wide />`, have: []string{"button"}},
 		{name: "component in a folder", in: `<x-sections.hero heading="Hi">x</x-sections.hero>`,
@@ -410,7 +410,7 @@ func TestSiteRoundTrip(t *testing.T) {
 	}
 	index := htmlSite["src/pages/index.html"]
 	for _, wantLine := range []string{
-		`<Layout src="main.html" title="Home">`,
+		`<LayoutsMain title="Home">`,
 		`<Slot name="head">`,
 		`<Foreach site.posts="i, post">`,
 		`<Continue loop.first />`,
@@ -418,7 +418,7 @@ func TestSiteRoundTrip(t *testing.T) {
 		`<Button href="/all">All {site.name} posts</Button>`,
 		`<button @click="go">Go</button>`,
 		`@media and hi@example.com`,
-		`</Layout>`,
+		`</LayoutsMain>`,
 	} {
 		if !strings.Contains(index, wantLine) {
 			t.Errorf("index.html is missing %q:\n%s", wantLine, index)

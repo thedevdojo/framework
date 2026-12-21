@@ -321,6 +321,32 @@ func TestHTMLComponentMissing(t *testing.T) {
 	}
 }
 
+// TestHTMLComponentMissingSuggests: a tag spelled a letter or two off a
+// component the site has names it, so <LayoutMain> points at <LayoutsMain>.
+// A tag nothing is close to gets no hint.
+func TestHTMLComponentMissingSuggests(t *testing.T) {
+	const comps = "src/components/"
+	files := map[string]string{
+		htmlEntry:                      `<LayoutMain title="Home">x</LayoutMain><SectionsHerp /><Pricing />`,
+		comps + "layouts/main.html":    `<main><Slot /></main>`,
+		comps + "sections/hero.html":   `<h1>Hi</h1>`,
+		comps + "sections/footer.html": `<footer></footer>`,
+	}
+	res := compileHTML(t, files)
+	var got []string
+	for _, d := range res.Diagnostics {
+		got = append(got, d.Message)
+	}
+	want := []string{
+		`component <LayoutMain> not found — looked for ` + comps + `layout/main.html, ` + comps + `layout-main.html — did you mean <LayoutsMain>?`,
+		`component <SectionsHerp> not found — looked for ` + comps + `sections/herp.html, ` + comps + `sections-herp.html — did you mean <SectionsHero>?`,
+		`component <Pricing> not found — looked for ` + comps + `pricing.html`,
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("messages =\n %q\nwant\n %q", got, want)
+	}
+}
+
 // TestBladeTagsStayBlade: a Blade <x-tag> names exactly one .blade.php file,
 // as it does in real Laravel — it never falls back to an .html component, and
 // its deps are unchanged by the Studio syntax existing.
